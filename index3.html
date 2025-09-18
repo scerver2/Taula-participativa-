@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Participa: Avantatges i Riscos detectats  — Temps real</title>
+  <style>
+    :root{
+      --bg:#0f172a; --panel:#111827; --muted:#1f2937; --text:#e5e7eb; --soft:#9ca3af; --brand:#22c55e; --risk:#ef4444; --adv:#06b6d4; --accent:#f59e0b; --card:#0b1223; --border:#263247;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0; background:radial-gradient(1200px 800px at 80% -10%, #1e293b 0%, #0b1223 40%, var(--bg) 100%); color:var(--text); font:16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial}
+    .container{max-width:1180px; margin:0 auto; padding:24px}
+    header{display:flex; gap:18px; align-items:center; justify-content:space-between; flex-wrap:wrap}
+    h1{margin:0; font-size:clamp(1.4rem, 1rem + 2vw, 2rem); letter-spacing:.3px}
+    .badge{display:inline-flex; gap:6px; align-items:center; padding:6px 10px; border:1px solid var(--border); border-radius:999px; background:linear-gradient(180deg,#0f172a,#0b1223)}
+    .grid{display:grid; grid-template-columns:1fr; gap:16px}
+    @media(min-width:1050px){ .grid{grid-template-columns: 1fr 1.3fr} }
+
+    .card{background:linear-gradient(180deg,#0f172a, #0b1223); border:1px solid var(--border); border-radius:18px; padding:18px; box-shadow:0 10px 30px rgba(0,0,0,.25)}
+    .card h2{margin:0 0 12px; font-size:1.1rem}
+    label{display:block; font-size:.9rem; color:var(--soft); margin:.4rem 0 .2rem}
+    select, input[type="text"], textarea{width:100%; padding:12px 12px; border-radius:12px; border:1px solid var(--border); background:#0a1324; color:var(--text); outline:none; transition:.2s border-color, .2s box-shadow}
+    textarea{min-height:92px; resize:vertical}
+    select:focus, input:focus, textarea:focus{border-color:#4f46e5; box-shadow:0 0 0 3px rgba(79,70,229,.25)}
+
+    .row{display:grid; grid-template-columns:1fr; gap:12px}
+    @media(min-width:700px){ .row{grid-template-columns: 1fr 1fr} }
+
+    .actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px}
+    button{border:1px solid var(--border); background:#0b1223; color:var(--text); padding:10px 14px; border-radius:12px; cursor:pointer; transition:.2s transform, .2s background, .2s border-color; font-weight:600}
+    button:hover{transform:translateY(-1px); border-color:#41516c}
+    .primary{background:linear-gradient(180deg,#2563eb,#1d4ed8); border-color:#1e40af}
+    .ghost{background:#0b1223}
+    .danger{background:linear-gradient(180deg,#ef4444,#dc2626); border-color:#991b1b}
+    .subtle{background:#0a1324}
+
+    .stats{display:flex; gap:10px; flex-wrap:wrap}
+    .pill{padding:6px 10px; border-radius:999px; border:1px solid var(--border); background:#0a1324; font-size:.85rem}
+    .pill.adv{border-color: rgba(6,182,212,.4)}
+    .pill.risk{border-color: rgba(239,68,68,.4)}
+
+    table{width:100%; border-collapse:separate; border-spacing:0; overflow:hidden; border-radius:14px; border:1px solid var(--border)}
+    thead th{position:sticky; top:0; background:#0d1426; text-align:left; padding:10px; font-size:.9rem; border-bottom:1px solid var(--border)}
+    tbody td{padding:10px; border-top:1px solid #15213a; vertical-align:top}
+    tbody tr:nth-child(odd){background:#0c1427}
+    .tag{display:inline-block; padding:4px 8px; border-radius:999px; font-size:.75rem; font-weight:700}
+    .tag.adv{background:rgba(6,182,212,.15); color:#67e8f9}
+    .tag.risk{background:rgba(239,68,68,.15); color:#fecaca}
+
+    .filters{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px}
+    .toggle{display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; border:1px solid var(--border); background:#0a1324}
+    .toggle input{accent-color:#2563eb}
+    footer{margin-top:24px; color:#94a3b8; font-size:.85rem}
+    .hint{color:#94a3b8; font-size:.85rem}
+
+    .vote{display:inline-flex; gap:6px; align-items:center}
+    .vote button{padding:4px 8px; border-radius:8px; font-weight:700}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Participa: Avantatges i Riscos Detectats <span style="font-size:.8em;color:#93c5fd">(temps real)</span></h1>
+      <span class="badge" title="Funciona amb Firebase Firestore">Sincronitzat · Firebase</span>
+    </header>
+    <div id="status" class="pill" style="margin:8px 0; display:inline-block">Estat: inicialitzant…</div>
+
+    <div class="grid">
+      <!-- Formulari d'entrada -->
+      <section class="card" aria-labelledby="formTitle">
+        <h2 id="formTitle">Aporta la teua idea</h2>
+        <p class="hint">Escriu un avantatge o un risc que veus en l'ús de la IA a l'aula o al teu centre. Pots signar amb el teu nom o deixar-ho en blanc. Les aportacions es veuen en temps real en la taula.</p>
+        <div class="row">
+          <div>
+            <label for="type">Categoria</label>
+            <select id="type" aria-label="Categoria">
+              <option value="avantatge">Avantatge</option>
+              <option value="risc">Risc</option>
+            </select>
+          </div>
+          <div>
+            <label for="author">Nom (opcional)</label>
+            <input id="author" type="text" placeholder="Ex.: Maria, Docent de 4t ESO" />
+          </div>
+        </div>
+        <label for="idea">Idea</label>
+        <textarea id="idea" placeholder="Escriu de forma clara i concreta…"></textarea>
+        <div class="actions">
+          <button class="primary" id="addBtn">Afegir a la taula</button>
+          <button class="ghost" id="randomPromptBtn" title="Suggeriment per començar">Necessites una pista?</button>
+        </div>
+        <details style="margin-top:10px">
+          <summary>Com compartir-ho (QR + URL)</summary>
+          <p class="hint">Publica aquesta pàgina (Netlify/Vercel/GitHub Pages) i genera un codi QR amb la URL. Projecta la taula en gran i deixa que la gent participe des del mòbil.</p>
+        </details>
+      </section>
+
+      <!-- Taula i controls -->
+      <section class="card" aria-labelledby="tableTitle">
+        <h2 id="tableTitle">Taula d'aportacions (en directe)</h2>
+        <div class="filters">
+          <label class="toggle"><input type="checkbox" id="showAdv" checked> Mostrar avantatges</label>
+          <label class="toggle"><input type="checkbox" id="showRisk" checked> Mostrar riscos</label>
+          <span class="pill adv" id="countAdv">Avantatges: 0</span>
+          <span class="pill risk" id="countRisk">Riscos: 0</span>
+          <span class="pill" id="totalVotes">Vots totals: 0</span>
+        </div>
+        <div class="actions" style="margin-bottom:8px; flex-wrap:wrap">
+          <button id="exportBtn" class="subtle" title="Descarrega CSV">Exportar CSV</button>
+          <button id="copyBtn" class="subtle" title="Copia la taula com a text">Copiar com a text</button>
+          <button id="clearMineBtn" class="danger" title="Esborra només les teues aportacions">Esborrar les meues</button>
+        </div>
+        <div style="overflow:auto; max-height:55vh">
+          <table aria-describedby="tableTitle">
+            <thead>
+              <tr>
+                <th>Categoria</th>
+                <th>Idea</th>
+                <th>Autor</th>
+                <th>Hora</th>
+                <th>Vots</th>
+                <th>Accions</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <h2 style="margin-top:0">Resum automàtic per temes (heurístic)</h2>
+          <p class="hint">Agrupació simple per paraules clau (Privadesa, Biaixos, UDL/Accessibilitat, Eficiència/Temps, Creativitat, Dependència/Plagi, Desinformació). Serveix com a guia ràpida per a la discussió.</p>
+          <div id="summary"></div>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      Fet amb HTML, CSS i JS + <strong>Firebase Firestore</strong>. <br/>
+      <small>⚙️ Disseny i creació by Salva Cervera i Chatgpt
+    </footer>
+  </div>
+
+  <!-- ================= FIREBASE (CDN) ================= -->
+ <script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
+  import { getFirestore, collection, addDoc, serverTimestamp, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc, increment, getDocs } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
+  import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
+
+  // 👉 SUBSTITUEIX AÇÒ PEL TEU BLOC REAL DE FIREBASE
+  const firebaseConfig = {
+    apiKey: "AIzaSyDZK0i3gCngdPYTqKSEAKcNErfj4oJt1u8",
+    authDomain: "taula-comparativa.firebaseapp.com",
+    projectId: "taula-comparativa",
+    storageBucket: "taula-comparativa.firebasestorage.app",
+    messagingSenderId: "234833663757",
+    appId: "1:234833663757:web:1b3593d6927269ace10244",
+    measurementId: "G-BYM740CDN7"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const auth = getAuth(app);
+
+  const $ = (s)=>document.querySelector(s);
+  const tbody = $('#tbody'), showAdv=$('#showAdv'), showRisk=$('#showRisk'),
+        countAdv=$('#countAdv'), countRisk=$('#countRisk'), totalVotes=$('#totalVotes'),
+        typeEl=$('#type'), ideaEl=$('#idea'), authorEl=$('#author'),
+        summaryEl=$('#summary'), addBtn=$('#addBtn'), exportBtn=$('#exportBtn'),
+        copyBtn=$('#copyBtn'), clearMineBtn=$('#clearMineBtn'), randomPromptBtn=$('#randomPromptBtn');
+
+  const statusEl = document.getElementById('status');
+
+  const CLIENT_ID_KEY='iaRealtimeClientId_v1';
+  let CLIENT_ID = localStorage.getItem(CLIENT_ID_KEY);
+  if(!CLIENT_ID){ CLIENT_ID = (crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)); localStorage.setItem(CLIENT_ID_KEY, CLIENT_ID); }
+  let UID = null;
+
+  const prompts=[
+    "Avantatge: millora la personalització de l'aprenentatge? Com?",
+    "Risc: biaixos o desigualtats. Quin exemple pràctic tens?",
+    "Avantatge: estalvi de temps en correccions o preparació?",
+    "Risc: privadesa de l'alumnat o dades sensibles? On?",
+    "Avantatge: accessibilitat i UDL? Quin suport facilita?",
+    "Risc: dependència tecnològica o plagi? En quines tasques?",
+    "Avantatge: creativitat i noves metodologies? Exemples.",
+    "Risc: desinformació o hallucinations? En quines situacions?"
+  ];
+
+  const fmtDate = (ts)=> (ts?.toDate? ts.toDate(): new Date()).toLocaleString(undefined,{hour12:false});
+  let currentDocs=[];
+
+  function render(){
+    tbody.innerHTML='';
+    let adv=0, risk=0, votes=0;
+    for(const item of currentDocs){
+      if((item.type==='avantatge'&&!showAdv.checked)||(item.type==='risc'&&!showRisk.checked)) continue;
+      const tr=document.createElement('tr');
+
+      const tdType=document.createElement('td');
+      tdType.innerHTML=`<span class="tag ${item.type==='avantatge'?'adv':'risk'}">${item.type==='avantatge'?'Avantatge':'Risc'}</span>`;
+      const tdIdea=document.createElement('td'); tdIdea.textContent=item.idea;
+      const tdAuthor=document.createElement('td'); tdAuthor.textContent=item.author||'—';
+      const tdTime=document.createElement('td'); tdTime.textContent=fmtDate(item.ts);
+
+      const up=item.up||0, down=item.down||0; votes+=up+down;
+      const tdVotes=document.createElement('td');
+      const wrap=document.createElement('div'); wrap.className='vote';
+      const upBtn=document.createElement('button'); upBtn.textContent=`👍 ${up}`; upBtn.title="M'agrada";
+      const dnBtn=document.createElement('button'); dnBtn.textContent=`👎 ${down}`; dnBtn.title='No m\'agrada';
+      upBtn.addEventListener('click', ()=>vote(item.id,'up'));
+      dnBtn.addEventListener('click', ()=>vote(item.id,'down'));
+      wrap.append(upBtn,dnBtn); tdVotes.appendChild(wrap);
+
+      const tdActions=document.createElement('td');
+      if(item.createdByUid===UID){
+        const del=document.createElement('button'); del.className='danger'; del.textContent='Eliminar';
+        del.addEventListener('click', ()=>removeEntry(item.id));
+        tdActions.appendChild(del);
+      } else tdActions.textContent='—';
+
+      tr.append(tdType,tdIdea,tdAuthor,tdTime,tdVotes,tdActions);
+      tbody.appendChild(tr);
+      if(item.type==='avantatge') adv++; else risk++;
+    }
+    countAdv.textContent=`Avantatges: ${adv}`;
+    countRisk.textContent=`Riscos: ${risk}`;
+    totalVotes.textContent=`Vots totals: ${votes}`;
+    renderSummary();
+  }
+
+  async function addEntry(){
+    try{
+      if(!UID){ statusEl.textContent='Estat: sense UID (autenticant…)'; alert('Connectant… torna-ho a provar en uns segons.'); return; }
+      const type=typeEl.value, idea=(ideaEl.value||'').trim(), author=(authorEl.value||'').trim();
+      if(idea.length<3){ ideaEl.focus(); ideaEl.setCustomValidity('Mínim 3 caràcters'); ideaEl.reportValidity(); setTimeout(()=>ideaEl.setCustomValidity(''),1500); return; }
+      await addDoc(collection(db,'entries'), { type, idea, author, ts: serverTimestamp(), createdBy: CLIENT_ID, createdByUid: UID, up:0, down:0 });
+      ideaEl.value=''; statusEl.textContent='Estat: aportació enviada ✅';
+    } catch(err){ console.error(err); alert('Error afegint: '+err.message); statusEl.textContent='Estat: error afegint'; }
+  }
+
+  async function vote(id,field){ if(!UID) return; await updateDoc(doc(db,'entries',id),{ [field]: increment(1) }); }
+  async function removeEntry(id){ if(confirm('Segur?')) await deleteDoc(doc(db,'entries',id)); }
+
+  async function clearMine(){
+    if(!UID) return;
+    if(!confirm('Esborrar totes les teues aportacions?')) return;
+    const snap=await getDocs(query(collection(db,'entries')));
+    for(const d of snap.docs){ if(d.data().createdByUid===UID) await deleteDoc(d.ref); }
+  }
+
+  function renderSummary(){
+    const cats={ Privadesa:/(privadesa|dades|RGPD|GDPR|privacy)/i, Biaixos:/(biaix|discriminaci|equitat|fair|bias)/i, 'UDL / Accessibilitat':/(UDL|accessibilitat|dislexia|subt)/i, 'Eficiència / Temps':/(estalvi|temps|automatitz|correcci|feedback|productiv)/i, Creativitat:/(creativ|innov|projecte|disseny|multimodal)/i, 'Dependència / Plagi':/(depend|plagi|copiar|cheat)/i, Desinformació:/(fake|desinform|halluc|inexact)/i };
+    const counters=Object.fromEntries(Object.keys(cats).map(k=>[k,{adv:0,risc:0}]));
+    for(const it of currentDocs){ for(const [k,rx] of Object.entries(cats)){ if(rx.test(it.idea||'')) counters[k][ it.type==='avantatge'?'adv':'risc']++; } }
+    const wrap=document.createElement('div'); wrap.style.display='grid'; wrap.style.gridTemplateColumns='repeat(auto-fit,minmax(220px,1fr))'; wrap.style.gap='8px';
+    for(const [k,v] of Object.entries(counters)){ const card=document.createElement('div'); card.className='pill'; card.style.display='flex'; card.style.justifyContent='space-between'; card.innerHTML=`<strong>${k}</strong> <span>✅ ${v.adv} · ⚠️ ${v.risc}</span>`; wrap.appendChild(card); }
+    summaryEl.innerHTML=''; summaryEl.appendChild(wrap);
+  }
+
+  onAuthStateChanged(auth, user=>{
+    if(user){
+      UID=user.uid; statusEl.textContent='Estat: connectat ✅ ('+UID.slice(0,6)+'…)';
+      onSnapshot(query(collection(db,'entries'),orderBy('ts','desc')), snap=>{ currentDocs=snap.docs.map(d=>({id:d.id,...d.data()})); render(); }, err=>{ console.error(err); statusEl.textContent='Estat: error de lectura'; });
+    } else {
+      statusEl.textContent='Estat: autenticant anònimament…';
+      signInAnonymously(auth).catch(err=>{ console.error(err); statusEl.textContent='Estat: error d’autenticació'; });
+    }
+  });
+
+  addBtn.addEventListener('click', addEntry);
+  ideaEl.addEventListener('keydown', e=>{ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)) addEntry(); });
+  exportBtn.addEventListener('click', ()=>{ const rows=[["Categoria","Idea","Autor","Hora","Up","Down"], ...currentDocs.map(i=>[i.type==='avantatge'?'Avantatge':'Risc', (i.idea||'').replace(/\n/g,' '), i.author||'', fmtDate(i.ts), i.up||0, i.down||0])]; const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n'); const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='aportacions_IA_realtime.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); });
+  copyBtn.addEventListener('click', ()=>{ const text=currentDocs.map(x=>`${x.type.toUpperCase()} · ${x.idea}${x.author?` (per ${x.author})`:''} · 👍${x.up||0}/👎${x.down||0}`).join('\n'); navigator.clipboard.writeText(text).then(()=>alert('Copiat.')); });
+  clearMineBtn.addEventListener('click', clearMine);
+  showAdv.addEventListener('change', render);
+  showRisk.addEventListener('change', render);
+  randomPromptBtn.addEventListener('click', ()=>{ ideaEl.placeholder=prompts[Math.floor(Math.random()*prompts.length)]; ideaEl.focus(); });
+</script>
+
